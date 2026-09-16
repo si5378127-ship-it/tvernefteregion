@@ -144,10 +144,23 @@ export async function Footer({ hideCtaBand = false }: { hideCtaBand?: boolean } 
           </div>
         </div>
 
-        <div className="py-5 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p className="text-xs text-[#B9C5CF]">
-            {'\u00A9'} {year} {siteConfig.legalName}
-          </p>
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 py-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-x-5 sm:gap-y-1">
+            <p className="text-xs text-[#B9C5CF]">
+              {'\u00A9'} {year} {siteConfig.legalName}
+            </p>
+            <p className="text-xs text-[#B9C5CF]">
+              Сайт создан{' '}
+              <a
+                href="https://coach-kytyzova.ru/sites/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline-offset-2 transition-colors duration-200 hover:text-brand-green hover:underline"
+              >
+                Анастасией Кутузовой
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap gap-4">
             {footerNavigation.legal.map((item) => (
               <Link

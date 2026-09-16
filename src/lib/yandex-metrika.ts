@@ -18,6 +18,12 @@ export const YM_GOALS = {
   max: 'max_click',
   priceRequest: 'price_request_click',
   loyaltyOffer: 'loyalty_offer_click',
+  calculatorStart: 'calculator_start',
+  calculatorLocationComplete: 'calculator_location_complete',
+  calculatorVolumeComplete: 'calculator_volume_complete',
+  calculatorFuelComplete: 'calculator_fuel_complete',
+  calculatorComplete: 'calculator_complete',
+  calculatorMessengerClick: 'calculator_messenger_click',
 } as const;
 
 export type YmGoalId = (typeof YM_GOALS)[keyof typeof YM_GOALS];

@@ -25,7 +25,7 @@ export function Card({
         'rounded-[22px] border border-border bg-white shadow-sm',
         paddings[padding],
         hover &&
-          'transition-all duration-200 ease-out hover:-translate-y-[3px] hover:shadow-md',
+          'transition-[border-color,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-petrol/35 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md',
         className,
       )}
       {...props}

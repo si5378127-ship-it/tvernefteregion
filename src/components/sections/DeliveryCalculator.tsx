@@ -92,9 +92,13 @@ export function DeliveryCalculator() {
   const [fuelError, setFuelError] = useState<string>();
   const [copied, setCopied] = useState(false);
 
-  const startedRef = useRef(false);
-  const summaryTrackedRef = useRef(false);
-  const copyResetRef = useRef<number | null>(null);
+  const trackedGoalsRef = useRef({
+    start: false,
+    location: false,
+    volume: false,
+    fuel: false,
+    complete: false,
+  });
 
   const volumeDigits = extractVolumeDigits(volume);
   const inquiryMessage =
@@ -102,28 +106,28 @@ export function DeliveryCalculator() {
       ? buildInquiryMessage(location, volumeDigits, fuelType)
       : '';
 
-  function markStarted() {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    reachGoal(YM_GOALS.calculatorStart);
+  function trackOnce(
+    key: keyof typeof trackedGoalsRef.current,
+    goal: (typeof YM_GOALS)[keyof typeof YM_GOALS],
+  ) {
+    if (trackedGoalsRef.current[key]) return;
+    trackedGoalsRef.current[key] = true;
+    reachGoal(goal);
   }
 
   function goToStep(step: WizardStep) {
     setCurrentStep(step);
-    if (step === 4 && !summaryTrackedRef.current) {
-      summaryTrackedRef.current = true;
-      reachGoal(YM_GOALS.calculatorComplete);
+    if (step === 4) {
+      trackOnce('complete', YM_GOALS.calculatorComplete);
     }
   }
 
   function handleLocationChange(value: string) {
-    markStarted();
     setLocation(value);
     if (locationError) setLocationError(undefined);
   }
 
   function handleVolumeChange(value: string) {
-    markStarted();
     if (value === '') {
       setVolume('');
       if (volumeError) setVolumeError(undefined);
@@ -140,7 +144,6 @@ export function DeliveryCalculator() {
   }
 
   function handleFuelSelect(value: FuelType) {
-    markStarted();
     setFuelType(value);
     if (fuelError) setFuelError(undefined);
   }
@@ -179,19 +182,20 @@ export function DeliveryCalculator() {
 
   function handleNextFromLocation() {
     if (!validateLocation()) return;
-    reachGoal(YM_GOALS.calculatorLocationComplete);
+    trackOnce('start', YM_GOALS.calculatorStart);
+    trackOnce('location', YM_GOALS.calculatorLocationComplete);
     goToStep(2);
   }
 
   function handleNextFromVolume() {
     if (!validateVolume()) return;
-    reachGoal(YM_GOALS.calculatorVolumeComplete);
+    trackOnce('volume', YM_GOALS.calculatorVolumeComplete);
     goToStep(3);
   }
 
   function handleNextFromFuel() {
     if (!validateFuel()) return;
-    reachGoal(YM_GOALS.calculatorFuelComplete);
+    trackOnce('fuel', YM_GOALS.calculatorFuelComplete);
     goToStep(4);
   }
 
@@ -207,8 +211,11 @@ export function DeliveryCalculator() {
     if (!inquiryMessage) return;
     const ok = await copyText(inquiryMessage);
     setCopied(ok);
-    if (copyResetRef.current) window.clearTimeout(copyResetRef.current);
-    copyResetRef.current = window.setTimeout(() => setCopied(false), 2500);
+  }
+
+  function handleEditParameters() {
+    setCopied(false);
+    goToStep(1);
   }
 
   function handleMessengerClick() {
@@ -327,7 +334,7 @@ export function DeliveryCalculator() {
                   tabIndex={selected || (!fuelType && option.value === FUEL_OPTIONS[0].value) ? 0 : -1}
                   onClick={() => handleFuelSelect(option.value)}
                   className={cn(
-                    'min-h-[44px] w-full rounded-[14px] border px-4 py-3 text-left text-sm md:text-base font-medium transition-colors',
+                    'min-h-[44px] w-full rounded-[14px] border px-4 py-3 text-left text-sm md:text-base font-medium leading-snug break-words transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2',
                     selected
                       ? 'border-brand-green bg-brand-green-light text-deep-navy'
@@ -357,11 +364,11 @@ export function DeliveryCalculator() {
 
       {currentStep === 4 && fuelType && (
         <div>
-          <h3 className="mb-4 text-lg font-semibold text-graphite md:text-xl">Параметры поставки</h3>
+          <h3 className="mb-4 text-lg font-semibold text-graphite md:text-xl">Ваш запрос готов</h3>
           <dl className="space-y-3 text-sm md:text-base">
             <div>
               <dt className="text-warm-gray-500">Населённый пункт:</dt>
-              <dd className="mt-0.5 font-medium text-graphite">{location.trim()}</dd>
+              <dd className="mt-0.5 font-medium text-graphite break-words">{location.trim()}</dd>
             </div>
             <div>
               <dt className="text-warm-gray-500">Объём:</dt>
@@ -369,33 +376,42 @@ export function DeliveryCalculator() {
             </div>
             <div>
               <dt className="text-warm-gray-500">Вид топлива:</dt>
-              <dd className="mt-0.5 font-medium text-graphite">
+              <dd className="mt-0.5 font-medium text-graphite break-words">
                 {FUEL_OPTIONS.find((option) => option.value === fuelType)?.label}
               </dd>
             </div>
           </dl>
 
-          <p className="mt-5 text-sm md:text-base text-secondary-text leading-relaxed">
-            Менеджер уточнит актуальную стоимость топлива и доставки по указанным параметрам.
-          </p>
-
-          <div className="mt-5 rounded-[16px] border border-border bg-warm-light/70 p-4">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-warm-gray-500">
-              Текст заявки
-            </p>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-graphite">{inquiryMessage}</p>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-6">
+            <h4 className="text-sm font-semibold text-graphite md:text-base">
+              1. Скопируйте параметры заявки
+            </h4>
+            <div className="mt-3 rounded-[16px] border border-border bg-warm-light/70 p-4">
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-graphite">
+                {inquiryMessage}
+              </p>
+            </div>
             <Button
               type="button"
               variant="outline"
               size="lg"
               fullWidth
+              className="mt-3"
               onClick={handleCopy}
             >
-              {copied ? 'Параметры скопированы' : 'Скопировать параметры'}
+              Скопировать параметры
             </Button>
+            {copied && (
+              <p className="mt-2 text-sm font-medium text-brand-green" role="status" aria-live="polite">
+                ✓ Параметры скопированы
+              </p>
+            )}
+          </div>
+
+          <div className="mt-6">
+            <h4 className="text-sm font-semibold text-graphite md:text-base">
+              2. Отправьте их менеджеру
+            </h4>
             <ButtonLink
               href={maxHref}
               target="_blank"
@@ -403,22 +419,20 @@ export function DeliveryCalculator() {
               variant="green"
               size="lg"
               fullWidth
+              className="mt-3"
               onClick={handleMessengerClick}
             >
               Написать менеджеру в MAX
             </ButtonLink>
-            <button
-              type="button"
-              onClick={() => goToStep(1)}
-              className="min-h-[44px] text-sm text-petrol underline underline-offset-4 decoration-petrol/30 hover:decoration-petrol transition-colors"
-            >
-              Изменить параметры
-            </button>
           </div>
 
-          <p className="sr-only" aria-live="polite">
-            {copied ? 'Параметры скопированы в буфер обмена.' : ''}
-          </p>
+          <button
+            type="button"
+            onClick={handleEditParameters}
+            className="mt-4 min-h-[44px] w-full text-sm text-petrol underline underline-offset-4 decoration-petrol/30 hover:decoration-petrol transition-colors"
+          >
+            Изменить параметры
+          </button>
         </div>
       )}
     </div>

@@ -171,6 +171,21 @@
       #f5f6f2;
   }
 
+  @keyframes hero-photo-live {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.025);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-photo-live {
+      animation: hero-photo-live 9s ease-in-out infinite alternate;
+    }
+  }
+
   /* Автонумерация упорядоченных списков в Markdown (вложенные: 1.1, 1.2 …) */
   .markdown-content .markdown-ol {
     list-style: none;
