@@ -8,7 +8,7 @@ export const contactDefaults = {
   email: 'tver-neft-region@bk.ru',
   telegram: 'https://t.me/Molotoff69',
   /** Основной MAX компании (общий канал связи) */
-  max: 'https://max.ru/u/f9LHodD0cOKPu6N9XPC_2UvTZcWh9rf_tIHEVtG0cHwgZqJCJ7dXjWO9wp8',
+  max: 'https://max.ru/u/f9LHodD0cOLx6AcHpFsO6WcOPmuAdyCB4UPLymq75Eodd_wVRCWxD3RmlPk',
   whatsapp: '79040085012',
   manager: {
     title: 'Менеджер по поставкам',
